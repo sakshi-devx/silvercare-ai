@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SilverCare AI - Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">Silver<span>Care</span> AI</div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#wellness">Wellness</a>
+    <button onclick="openAppModal('systemLoginGateway')" class="nav-cta" id="navUserBadge">Sign In / Register</button>
+  </div>
+</nav>
+
+<div class="status-role-bar" id="systemSessionBar">
+  <div>System Scope Status: <strong id="currentActiveSessionRole">Guest (Unauthenticated State Mode)</strong></div>
+  <div id="sessionActionWrapper" style="display:none;">
+    <button class="logout-btn" onclick="terminateSessionOverridePipeline()">Sign Out</button>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="hero-bg-circle"></div>
+  <div class="hero-bg-circle"></div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-badge">
+        <div class="pulse-dot"></div>
+        AI-Powered Senior Healthcare
+      </div>
+      <h1 class="hero-title">
+        Caring Beyond<br><em>Distance,</em><br>Powered by AI.
+      </h1>
+      <p class="hero-subtitle">
+        A complete digital companion for senior citizens — medication reminders, emergency SOS, family monitoring, and AI health guidance, all in one place.
+      </p>
+      <div class="hero-actions">
+        <a href="javascript:void(0)" onclick="openAppModal('systemLoginGateway')" class="btn-primary">Start Free Today ›</a>
+        <a href="#features" class="btn-outline">Explore Features</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">50K+</div>
+          <div class="stat-label">Seniors supported</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">99.9%</div>
+          <div class="stat-label">Uptime reliability</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">4.9★</div>
+          <div class="stat-label">Family satisfaction</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-status">
+          <span>9:41 AM</span>
+          <span>⬛⬛⬛ 100%</span>
+        </div>
+        <div class="phone-greeting" id="heroGreetingName">Good morning, Raj! 👋</div>
+        <div class="phone-sub">Here's your health snapshot</div>
+        <div class="health-cards">
+          <div class="hcard" onclick="openAppModal('liveDashboard')">
+            <div class="hcard-icon icon-coral">🩸</div>
+            <div>
+              <div class="hcard-label">Blood Pressure</div>
+              <div class="hcard-val" id="heroBP">122/78</div>
+            </div>
+          </div>
+          <div class="hcard" onclick="openAppModal('liveDashboard')">
+            <div class="hcard-icon icon-blue">💧</div>
+            <div>
+              <div class="hcard-label">Blood Sugar</div>
+              <div class="hcard-val" id="heroBS">98 mg/dL</div>
+            </div>
+          </div>
+          <div class="hcard" onclick="openAppModal('sleepTracker')">
+            <div class="hcard-icon icon-green">😴</div>
+            <div>
+              <div class="hcard-label">Sleep Last Night</div>
+              <div class="hcard-val" id="heroSleep">7h 20m</div>
+            </div>
+          </div>
+        </div>
+        <div class="sos-btn" onclick="openAppModal('emergencySos')">🆘 Emergency SOS</div>
+      </div>
+      <div class="heartbeat-card" onclick="openAppModal('liveDashboard')">
+        <div class="hb-label">Heart Rate</div>
+        <div class="hb-val">
+          <span class="heart-icon">❤️</span>
+          <span id="heroHR">72</span> bpm
+        </div>
+        <svg class="hb-svg" width="120" height="36" viewBox="0 0 120 36">
+          <polyline points="0,18 15,18 22,6 30,30 38,10 46,22 54,18 70,18 78,4 86,32 94,14 102,22 110,18 120,18" fill="none" stroke="#E8725A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="med-card" onclick="openAppModal('medicineReminders')">
+        <div class="med-title">💊 Today's Medicines</div>
+        <div id="heroMedContainer">
+          <div class="med-pill"><span class="med-dot" style="background:#6BAF8D"></span> Metformin — 8 AM ✓</div>
+          <div class="med-pill"><span class="med-dot" style="background:#3B82C4"></span> Lisinopril — 2 PM</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="embedded-menstrual-section" id="integratedMenstrualWorkspacePanel">
+  <div class="embedded-menstrual-card">
+    <h3 style="font-family:'Playfair Display', Georgia, serif; font-size:22px; margin-bottom:6px; font-weight:700;">🌸 Menstrual & Reproductive Health Station</h3>
+    <p style="font-size: 14px; margin-bottom: 20px; font-weight: 500; color: var(--pink-dark);">
+      Hormonal tracking engine monitoring cycle transitions, physiological shifts, and phase-specific lifestyle variables.
+    </p>
+    
+    <div style="display:grid; grid-template-columns:1fr 1.3fr; gap:24px; align-items:start;">
+      <form onsubmit="handleInlineMenstrualStateSave(event)" style="background: white; border: 1px solid rgba(0,0,0,0.05); padding: 20px; border-radius: var(--radius-sm);">
+        <div class="form-group">
+          <label class="form-label" style="color: var(--pink-dark);">Last Period Start Date</label>
+          <input type="date" class="form-input" id="inlineMensLastPeriodDateInp" value="2026-05-28" required style="border-color: rgba(233,30,99,0.2);" onchange="updateGraphTimelineDates(this.value)" />
+        </div>
+        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+          <input type="checkbox" id="inlineMensConceptionToggleInp" style="width:18px; height:18px; accent-color: var(--pink-brand);" />
+          <label for="inlineMensConceptionToggleInp" class="form-label" style="margin-bottom:0; cursor:pointer; color: var(--pink-dark); font-weight: 600;">Enable Conception Period & Fertility Window Overlay</label>
+        </div>
+        <button type="submit" class="btn-primary" style="background: var(--pink-brand); padding: 10px; font-size: 14px; width: 100%; justify-content:center;">Commit Cycle Metrics</button>
+      </form>
+
+      <div style="background: white; padding: 20px; border-radius: var(--radius-sm); border: 1px solid rgba(233,30,99,0.1);">
+        <h4 style="font-size:15px; margin-bottom:12px; font-weight:700;">Hormonal Phase Telemetry Graph</h4>
+        <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; text-transform: uppercase; margin-bottom: 12px; color: var(--text-muted);">
+          <span style="color: #E91E63;">1. Menstruation</span>
+          <span style="color: #FF9800;">2. Follicular</span>
+          <span style="color: #4CAF50;">3. Ovulation</span>
+          <span style="color: #9C27B0;">4. Luteal</span>
+        </div>
+        <svg width="100%" height="80" viewBox="0 0 400 80" style="background: #FFF8F9; border-radius: 4px; overflow: visible;">
+          <path d="M 0,65 Q 70,60 140,35 T 200,15 T 260,60 T 400,65" fill="none" stroke="#E91E63" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M 0,70 Q 150,70 200,65 Q 280,15 340,25 T 400,70" fill="none" stroke="#9C27B0" stroke-width="2" stroke-dasharray="3,3" />
+          <line x1="0" y1="70" x2="400" y2="70" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+          
+          <text id="graphDateDay1" x="10" y="78" font-size="9" fill="#880E4F" font-weight="500">Day 1</text>
+          <text id="graphDateDay10" x="135" y="78" font-size="9" fill="#880E4F" font-weight="500">Day 10</text>
+          <text id="graphDateDay14" x="190" y="78" font-size="9" fill="#880E4F" font-weight="500">Day 14</text>
+          <text id="graphDateDay28" x="340" y="78" font-size="9" fill="#880E4F" font-weight="500">Day 28</text>
+        </svg>
+      </div>
+    </div>
+
+    <h4 style="margin-top: 24px; margin-bottom: 12px; font-size:15px; font-weight:700;">Target Nutritional Goodies Phase Matrix</h4>
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 13px; line-height: 1.5;">
+      <div style="background: white; padding: 12px; border-radius: 8px; border-top: 3px solid #E91E63;">
+        <strong style="color:#E91E63; display:block; margin-bottom:2px;">🩸 Menstruation</strong>
+        Iron replenishment nutrients, fresh spinach, cacao minerals, ginger tea infusions.
+      </div>
+      <div style="background: white; padding: 12px; border-radius: 8px; border-top: 3px solid #FF9800;">
+        <strong style="color:#FF9800; display:block; margin-bottom:2px;">🌱 Follicular Stage</strong>
+        Probiotic fermented recipes, dense broccoli crunch, sprouted grains, light proteins.
+      </div>
+      <div style="background: white; padding: 12px; border-radius: 8px; border-top: 3px solid #4CAF50;">
+        <strong style="color:#4CAF50; display:block; margin-bottom:2px;">🥚 Ovulation Window</strong>
+        Antioxidant berry mixes, high omega-3 fibers, salmon plates, maximum clear hydration.
+      </div>
+      <div style="background: white; padding: 12px; border-radius: 8px; border-top: 3px solid #9C27B0;">
+        <strong style="color:#9C27B0; display:block; margin-bottom:2px;">🍂 Luteal Phase</strong>
+        Magnesium enhancers, baked sweet potato carbs, whole grain complexes, chamomile fluid rest.
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="features-bg" id="features">
+  <div class="section-inner">
+    <div class="section-eyebrow">Everything you need</div>
+    <h2 class="section-title">Built for seniors,<br>trusted by families.</h2>
+    <p class="section-desc">SilverCare AI brings together essential health tools so seniors live confidently and families stay connected.</p>
+    <div class="features-grid">
+      <div class="feature-card blue" onclick="openAppModal('aiChatbot')">
+        <div class="feature-icon icon-blue">🤖</div>
+        <div class="feature-title">AI Health Chatbot</div>
+        <div class="feature-desc">Voice-enabled AI assistant answers health questions, explains prescriptions, and provides daily wellness guidance — always available, never rushed.</div>
+      </div>
+      <div class="feature-card green" onclick="openAppModal('medicineReminders')">
+        <div class="feature-icon icon-green">💊</div>
+        <div class="feature-title">Medicine Reminders</div>
+        <div class="feature-desc">Smart scheduling with dose alerts and missed-medication notifications. Family members are informed if doses are repeatedly skipped.</div>
+      </div>
+      <div class="feature-card coral" onclick="openAppModal('emergencySos')">
+        <div class="feature-icon icon-coral">🆘</div>
+        <div class="feature-title">Emergency SOS</div>
+        <div class="feature-desc">One touch sends live location, emergency health profile, and critical medical info to family members and nearby responders instantly.</div>
+      </div>
+      <div class="feature-card green" onclick="openAppModal('familyDashboard')">
+        <div class="feature-icon icon-green">👨‍👩‍👧</div>
+        <div class="feature-title">Family Dashboard</div>
+        <div class="feature-desc">Real-time visibility into medication adherence, sleep patterns, wellness check-ins, and emergency alerts — peace of mind across any distance.</div>
+      </div>
+      <div class="feature-card blue" onclick="openAppModal('healthPassport')">
+        <div class="feature-icon icon-blue">📋</div>
+        <div class="feature-title">Health Passport QR</div>
+        <div class="feature-desc">A scannable QR code with blood group, allergies, conditions, and medications — giving healthcare providers instant, lifesaving information.</div>
+      </div>
+      <div class="feature-card coral" onclick="openAppModal('careMap')">
+        <div class="feature-icon icon-coral">🗺️</div>
+        <div class="feature-title">Nearby Care Map</div>
+        <div class="feature-desc">Locate hospitals, pharmacies, and emergency facilities nearby with live routes — so help is never more than a tap away.</div>
+      </div>
+
+      <div class="feature-card blue"><div class="feature-icon icon-blue">📄</div><div class="feature-title">Prescription Scanner</div><div class="feature-desc">Upload prescriptions and extract medicines automatically.</div></div>
+      <div class="feature-card green"><div class="feature-icon icon-green">🩺</div><div class="feature-title">Medical Report Explainer</div><div class="feature-desc">Understand blood reports in simple language.</div></div>
+      <div class="feature-card coral"><div class="feature-icon icon-coral">📅</div><div class="feature-title">Appointment Manager</div><div class="feature-desc">Track doctor visits and reminders.</div></div>
+      
+      <div class="feature-card blue" onclick="openAppModal('symptomGuidance')"><div class="feature-icon icon-blue">🩺</div><div class="feature-title">Symptom Guidance</div><div class="feature-desc">AI-powered symptom guidance and specialist recommendations.</div></div>
+      <div class="feature-card green" onclick="openAppModal('chronicMonitor')"><div class="feature-icon icon-green">❤️</div><div class="feature-title">Chronic Condition Monitor</div><div class="feature-desc">Track diabetes, hypertension and long-term conditions.</div></div>
+      <div class="feature-card coral" onclick="openAppModal('familyAlertCenter')"><div class="feature-icon icon-coral">🔔</div><div class="feature-title">Family Alert Center</div><div class="feature-desc">Alerts for missed medicines, wellness risks and emergencies.</div></div>
+      <div class="feature-card green" onclick="document.getElementById('integratedMenstrualWorkspacePanel').scrollIntoView({behavior: 'smooth'})"><div class="feature-icon icon-green">🌸</div><div class="feature-title">Menopause Wellness Tracker</div><div class="feature-desc">Track menopause symptoms, sleep and hormonal wellness.</div></div>
+
+    </div>
+  </div>
+</section>
+
+<section class="how-it-works" id="how">
+  <div class="section-inner">
+    <div class="section-eyebrow">Getting started</div>
+    <h2 class="section-title">Up and running<br>in minutes.</h2>
+    <p class="section-desc">Designed for simplicity — no tech expertise required. SilverCare AI is built to be used by every senior, with or without digital experience.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-title">Sign Up</div>
+        <div class="step-desc">Enter your name, age, and health information. The app personalises your dashboard automatically.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-title">Add Medications</div>
+        <div class="step-desc">Log your prescriptions and set reminder schedules. Invite family members to monitor your health.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-title">Track Daily</div>
+        <div class="step-desc">Check in each morning, log vitals, and chat with the AI assistant for health guidance.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-title">Stay Safe</div>
+        <div class="step-desc">Your family receives real-time updates. In any emergency, SOS is one tap away.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wellness" id="wellness">
+  <div class="section-inner">
+    <div class="section-eyebrow">Whole-person care</div>
+    <h2 class="section-title">Health is more than<br>just vital signs.</h2>
+    <p class="section-desc">SilverCare AI monitors physical health, emotional wellbeing, sleep, nutrition, and activity — because everything is connected.</p>
+    <div class="wellness-grid">
+      <div class="wellness-visual" id="wellnessSummaryCard" style="cursor: pointer;" onclick="openAppModal('wellnessCheck')">
+        <div class="wellness-title-sm">Today's Wellness Summary · <span id="wellName">Raj, 67</span></div>
+        <div class="wellness-metric">
+          <div class="wm-left">
+            <span class="wm-icon">😴</span>
+            <div>
+              <div class="wm-name">Sleep Quality</div>
+              <div class="wm-time" id="wellSleepSub">7h 20m · 10:45 PM – 6:05 AM</div>
+            </div>
+          </div>
+          <span class="wm-status status-good">Good</span>
+        </div>
+        <div class="wellness-metric">
+          <div class="wm-left">
+            <span class="wm-icon">🧘</span>
+            <div>
+              <div class="wm-name">Stress Level</div>
+              <div class="wm-time">Based on today's check-in</div>
+            </div>
+          </div>
+          <span class="wm-status status-warn" id="wellStressBadge">Moderate</span>
+        </div>
+        <div class="wellness-metric">
+          <div class="wm-left">
+            <span class="wm-icon">🚶</span>
+            <div>
+              <div class="wm-name">Activity</div>
+              <div class="wm-time">Chair yoga · 20 min walk</div>
+            </div>
+          </div>
+          <span class="wm-status status-good">Active</span>
+        </div>
+        <div class="wellness-metric">
+          <div class="wm-left">
+            <span class="wm-icon">🥗</span>
+            <div>
+              <div class="wm-name">Nutrition</div>
+              <div class="wm-time">Personalised meal plan followed</div>
+            </div>
+          </div>
+          <span class="wm-status status-ok">On track</span>
+        </div>
+        
+        <div class="wellness-metric">
+          <div class="wm-left"><span class="wm-icon">💧</span><div><div class="wm-name">Water Intake</div><div class="wm-time">6 / 8 Glasses Today</div></div></div>
+          <span class="wm-status status-ok">75%</span>
+        </div>
+        <div class="wellness-metric">
+          <div class="wm-left"><span class="wm-icon">🧠</span><div><div class="wm-name">Loneliness Risk</div><div class="wm-time">AI emotional wellness analysis</div></div></div>
+          <span class="wm-status status-good">Low</span>
+        </div>
+
+      </div>
+      <ul class="wellness-list">
+        <li onclick="openAppModal('wellnessCheck')">
+          <div class="wi-icon">🧠</div>
+          <div class="wi-text">
+            <h4>Daily Wellness Check-ins</h4>
+            <p>AI asks "How are you feeling today?" and detects signs of stress, loneliness, or emotional distress — alerting family when needed.</p>
+          </div>
+        </li>
+        <li onclick="openAppModal('exerciseRecommendation')">
+          <div class="wi-icon" style="background: var(--sage-light);">🏃</div>
+          <div class="wi-text">
+            <h4>Personalised Exercise Plans</h4>
+            <p>Chair yoga, walking plans, and breathing exercises tailored to your age, mobility, and health conditions.</p>
+          </div>
+        </li>
+        <li onclick="openAppModal('nutritionGuidance')">
+          <div class="wi-icon" style="background: var(--coral-light);">🥗</div>
+          <div class="wi-text">
+            <h4>Nutrition & Hydration Guidance</h4>
+            <p>Age-appropriate meal suggestions and hydration reminders, personalised to your chronic conditions and dietary needs.</p>
+          </div>
+        </li>
+        <li onclick="openAppModal('stressManagement')">
+          <div class="wi-icon" style="background: #fff6e0;">🧘</div>
+          <div class="wi-text">
+            <h4>Stress & Meditation Support</h4>
+            <p>Guided breathing, meditation sessions, and relaxation techniques designed specifically for older adults.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="features-bg">
+<div class="section-inner">
+<div class="section-eyebrow">Health Analytics</div>
+<h2 class="section-title">Long-Term Health Trends</h2>
+<div class="features-grid">
+<div class="feature-card blue"><div class="feature-icon icon-blue">❤️</div><div class="feature-title">Heart Rate Trends</div></div>
+<div class="feature-card green"><div class="feature-icon icon-green">🩸</div><div class="feature-title">Blood Pressure Trends</div></div>
+<div class="feature-card coral"><div class="feature-icon icon-coral">😴</div><div class="feature-title">Sleep Trends</div></div>
+</div></div></section>
+
+<section class="features-bg">
+<div class="section-inner">
+<div class="section-eyebrow">Medication Insights</div>
+<h2 class="section-title">Medication Adherence Analytics</h2>
+<div class="features-grid">
+<div class="feature-card blue"><div class="feature-icon icon-blue">📈</div><div class="feature-title">Compliance Score</div></div>
+<div class="feature-card green"><div class="feature-icon icon-green">💊</div><div class="feature-title">Missed Dose Analysis</div></div>
+<div class="feature-card coral"><div class="feature-icon icon-coral">👨‍👩‍👧</div><div class="feature-title">Family Reports</div></div>
+</div></div></section>
+
+<section class="wellness">
+<div class="section-inner">
+<div class="section-eyebrow">AI Intelligence</div>
+<h2 class="section-title">AI-Powered Health Insights</h2>
+<div class="features-grid">
+<div class="feature-card blue"><div class="feature-icon icon-blue">📄</div><div class="feature-title">Prescription Analysis</div></div>
+<div class="feature-card green"><div class="feature-icon icon-green">🩺</div><div class="feature-title">Medical Report Insights</div></div>
+<div class="feature-card coral"><div class="feature-icon icon-coral">🤖</div><div class="feature-title">Personal Health Assistant</div></div>
+</div></div></section>
+
+<section class="testimonials">
+  <div class="section-inner">
+    <div class="section-eyebrow">Real stories</div>
+    <h2 class="section-title">Families who found<br>peace of mind.</h2>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-quote">"My father lives alone in Pune while we're in Canada. SilverCare AI gives us real-time updates on his medications and wellness. The SOS feature changed everything for us."</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background: var(--sky);">PR</div>
+          <div>
+            <div class="testi-name">Priya Rajan</div>
+            <div class="testi-role">Daughter, Toronto</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-quote">"At 72, I was skeptical about using an app. But the voice commands make it so easy. My doctor is impressed with how well I track my blood pressure now."</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background: var(--sage);">RK</div>
+          <div>
+            <div class="testi-name">Ramesh Kumar</div>
+            <div class="testi-role">Senior user, Delhi</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-quote">"The QR health passport saved my mother-in-law when she was taken to the hospital unconscious. Doctors had her full medical history instantly. Truly a lifesaver."</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background: var(--coral);">AM</div>
+          <div>
+            <div class="testi-name">Ananya Mehta</div>
+            <div class="testi-role">Daughter-in-law, Mumbai</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="cta-inner">
+    <h2>Give your family the gift of peace of mind.</h2>
+    <p>Join thousands of seniors and families already using SilverCare AI. Free to start, easy to use.</p>
+    <div class="cta-actions">
+      <a href="javascript:void(0)" onclick="openAppModal('systemLoginGateway')" class="cta-btn-primary">Get Started Free ›</a>
+      <a href="javascript:void(0)" onclick="openAppModal('aiChatbot')" class="cta-btn-outline">Talk to Assistant</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="nav-logo">Silver<span>Care</span> AI</div>
+        <p>A complete digital caregiver empowering senior citizens to live healthier, safer, and more independent lives.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#features">Features</a>
+        <a href="javascript:void(0)" onclick="openAppModal('familyDashboard')">For Families</a>
+        <a href="javascript:void(0)">Pricing</a>
+        <a href="javascript:void(0)">Security</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="javascript:void(0)">Help Centre</a>
+        <a href="javascript:void(0)">Contact Us</a>
+        <a href="javascript:void(0)">Accessibility</a>
+        <a href="javascript:void(0)">Community</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="javascript:void(0)">About Us</a>
+        <a href="javascript:void(0)">Blog</a>
+        <a href="javascript:void(0)">Careers</a>
+        <a href="javascript:void(0)">Privacy Policy</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 SilverCare AI. All rights reserved.</span>
+      <span class="footer-tagline">"Caring Beyond Distance, Powered by AI." 🚑❤️</span>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="systemAppOverlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="systemOverlayTitle">Application Module</div>
+      <button class="modal-close" onclick="closeAppModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="systemOverlayBody">
+      </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
